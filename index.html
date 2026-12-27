@@ -185,7 +185,6 @@
   .food-card.selected{border-color:var(--ember); background: rgba(22,48,31,.1);}
   .food-card .emoji{font-size:2.1rem;}
   .food-card .name{font-family:'Fraunces', serif; font-size:1.15rem; margin-top:6px;}
-  .tally{margin-top:18px; font-size:.85rem; color:var(--cream-dim);}
 
   /* ---------- Geschenke ---------- */
   .no-gifts{
@@ -265,20 +264,6 @@
     font-size:.85rem;
   }
 
-  /* ---------- Admin ---------- */
-  #admin-section{display:none;}
-  #admin-section.show{display:block;}
-  .admin-table{width:100%; border-collapse:collapse; margin-top:16px; font-size:.88rem;}
-  .admin-table th, .admin-table td{
-    text-align:left;
-    padding:9px 10px;
-    border-bottom:1px solid rgba(22,48,31,.14);
-    vertical-align:top;
-  }
-  .admin-table th{color:var(--gold); text-transform:uppercase; font-size:.68rem; letter-spacing:1px;}
-  .admin-summary{display:flex; gap:20px; flex-wrap:wrap; margin-top:6px;}
-  .admin-summary .n{font-family:'Fraunces', serif; font-size:1.6rem; color:var(--amber);}
-  .admin-summary .l{font-size:.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--cream-dim);}
 </style>
 </head>
 <body>
@@ -352,7 +337,6 @@
         <div class="name">Pizza bestellen</div>
       </div>
     </div>
-    <div class="tally" id="tally">Stimmen werden geladen …</div>
   </section>
 
   <section id="geschenke">
@@ -392,20 +376,6 @@
       <button onclick="submitRsvp()">Anmeldung absenden</button>
       <div class="deadline">Rückmeldung bitte bis zum 24. August 2026.</div>
       <div class="confirm" id="rsvp-confirm"></div>
-    </div>
-  </section>
-
-  <section id="admin-section">
-    <div class="kicker">Nur für dich sichtbar</div>
-    <h2>Auswertung</h2>
-    <div class="card">
-      <div class="admin-summary" id="admin-summary">Lade Daten …</div>
-      <table class="admin-table">
-        <thead>
-          <tr><th>Name</th><th>Essen</th><th>Songwunsch</th><th>Kommentar</th><th>Zeit</th></tr>
-        </thead>
-        <tbody id="admin-rows"></tbody>
-      </table>
     </div>
   </section>
 
@@ -490,88 +460,10 @@
   }
   loadWeather();
 
-  // ⚠️ Hier deine eigenen Airtable-Werte eintragen (siehe Anleitung)
-  const AIRTABLE_BASE_ID = "apppO0U3CcVmWVM2G";     // beginnt mit "app..."
-  const AIRTABLE_TABLE = "RSVPs";
-  const AIRTABLE_TOKEN = "patVfTxbY985R0yyO.8e63925c791e0bbb4f0d994bcde737a944740d95ee5f08a3e3ba7d999393d97f";          // beginnt mit "pat..."
-  const AIRTABLE_URL = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_TABLE)}`;
-
-  async function fetchAllEntries(){
-    const res = await fetch(AIRTABLE_URL, {
-      headers: { 'Authorization': 'Bearer ' + AIRTABLE_TOKEN }
-    });
-    const data = await res.json();
-    return (data.records || []).map(r => ({
-      ts: r.createdTime,
-      name: r.fields.Name1 || '',
-      food: r.fields.Essen || '',
-      song: r.fields.Songwunsch || '',
-      comment: r.fields.Kommentar || ''
-    }));
-  }
+  const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybFlMGFhkWDQhmxJ13cawjD83Z4sjLA12xrMmGgKngvYjMAGsflN2269shlOD0ordm/exec";
 
   // Food voting
   let selectedFood = null;
-
-  async function loadTally(){
-    const tallyEl = document.getElementById('tally');
-    try{
-      const entries = await fetchAllEntries();
-      const grill = entries.filter(e => e.food === 'Grillen').length;
-      const pizza = entries.filter(e => e.food === 'Pizza').length;
-      tallyEl.textContent = `Bisher: ${grill} für Grillen, ${pizza} für Pizza`;
-    }catch(e){
-      tallyEl.textContent = '';
-    }
-  }
-  loadTally();
-
-  // Admin view: open the page with ?admin=tabea to see all RSVPs
-  // Hinweis: Das ist nur eine versteckte Ansicht, kein echter Zugriffsschutz -
-  // der Airtable-Token liegt im Quellcode der Seite.
-  async function maybeShowAdmin(){
-    const params = new URLSearchParams(window.location.search);
-    if(params.get('admin') !== 'tabea') return;
-
-    const section = document.getElementById('admin-section');
-    section.classList.add('show');
-    const rowsEl = document.getElementById('admin-rows');
-    const summaryEl = document.getElementById('admin-summary');
-
-    try{
-      const entries = await fetchAllEntries();
-      entries.sort((a,b) => new Date(a.ts) - new Date(b.ts));
-
-      const grill = entries.filter(e => e.food === 'Grillen').length;
-      const pizza = entries.filter(e => e.food === 'Pizza').length;
-      summaryEl.innerHTML = `
-        <div><div class="n">${entries.length}</div><div class="l">Anmeldungen</div></div>
-        <div><div class="n">${grill}</div><div class="l">Grillen</div></div>
-        <div><div class="n">${pizza}</div><div class="l">Pizza</div></div>
-      `;
-
-      rowsEl.innerHTML = entries.map(e => {
-        const dt = e.ts ? new Date(e.ts).toLocaleString('de-DE') : '';
-        return `<tr>
-          <td>${escapeHtml(e.name || '')}</td>
-          <td>${escapeHtml(e.food || '')}</td>
-          <td>${escapeHtml(e.song || '–')}</td>
-          <td>${escapeHtml(e.comment || '–')}</td>
-          <td>${dt}</td>
-        </tr>`;
-      }).join('');
-    }catch(e){
-      summaryEl.textContent = 'Daten konnten nicht geladen werden.';
-    }
-  }
-
-  function escapeHtml(str){
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  maybeShowAdmin();
 
   function selectFood(food, el){
     selectedFood = food;
@@ -615,19 +507,14 @@
     const entry = { name, food: selectedFood, song, comment };
 
     try{
-      await fetch(AIRTABLE_URL, {
+      await fetch(GOOGLE_APPS_SCRIPT_URL, {
         method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + AIRTABLE_TOKEN,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          records: [{ fields: { Name1: entry.name, Essen: entry.food, Songwunsch: entry.song, Kommentar: entry.comment } }]
-        })
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(entry)
       });
       confirmEl.textContent = `Danke, ${name}! Du hast für ${selectedFood} gevoted. Wir freuen uns auf dich am 30.08.! 🎉`;
       confirmEl.classList.add('show');
-      loadTally();
     }catch(e){
       confirmEl.textContent = 'Da ist etwas schiefgelaufen. Bitte nochmal versuchen.';
       confirmEl.classList.add('show');
