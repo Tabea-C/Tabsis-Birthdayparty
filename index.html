@@ -169,23 +169,6 @@
   .weather-live .temps .lo{color:var(--cream-dim); font-size:1rem;}
   .weather-live .rain{font-size:.85rem; color:var(--cream-dim);}
 
-  /* ---------- Essen voting ---------- */
-  .food-options{display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;}
-  .food-card{
-    flex:1 1 200px;
-    border-radius:14px;
-    padding:22px;
-    text-align:center;
-    border:1px solid rgba(22,48,31,.12);
-    cursor:pointer;
-    transition:transform .15s ease, border-color .15s ease;
-    background: rgba(255,255,255,.3);
-  }
-  .food-card:hover{transform:translateY(-3px);}
-  .food-card.selected{border-color:var(--ember); background: rgba(22,48,31,.1);}
-  .food-card .emoji{font-size:2.1rem;}
-  .food-card .name{font-family:'Fraunces', serif; font-size:1.15rem; margin-top:6px;}
-
   /* ---------- Geschenke ---------- */
   .no-gifts{
     background: linear-gradient(135deg, rgba(76,114,86,.14), rgba(203,184,140,.28));
@@ -243,6 +226,16 @@
     font-size:.95rem;
   }
   .rsvp textarea{min-height:80px; resize:vertical;}
+  .rsvp .checkbox-label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-transform:none;
+    letter-spacing:normal;
+    font-size:.95rem;
+    color:var(--cream);
+  }
+  .rsvp input[type=checkbox]{width:18px; height:18px; accent-color:var(--ember);}
   .deadline{margin-top:6px; font-size:.82rem; color:var(--cream-dim);}
   .confirm{
     margin-top:18px;
@@ -324,22 +317,6 @@
     </div>
   </section>
 
-  <section id="essen">
-    <div class="kicker">Verpflegung</div>
-    <h2>Grillen oder Pizza?</h2>
-    <p>Damit die Bestellung passt: einmal kurz abstimmen, bitte 🙏</p>
-    <div class="food-options">
-      <div class="food-card" data-food="Grillen" onclick="selectFood('Grillen', this)">
-        <div class="emoji">🔥</div>
-        <div class="name">Grillen</div>
-      </div>
-      <div class="food-card" data-food="Pizza" onclick="selectFood('Pizza', this)">
-        <div class="emoji">🍕</div>
-        <div class="name">Pizza bestellen</div>
-      </div>
-    </div>
-  </section>
-
   <section id="geschenke">
     <div class="kicker">Wichtig</div>
     <h2>Geschenke</h2>
@@ -364,8 +341,13 @@
       <label for="r-name">Name</label>
       <input type="text" id="r-name" placeholder="Vor- und Nachname">
 
-      <label>Essenswahl</label>
-      <p style="font-size:.85rem; color:var(--cream-dim); margin:4px 0 0;">Bitte oben unter „Grillen oder Pizza?" auswählen – wird automatisch übernommen.</p>
+      <label for="r-bring">Möchtest du Kuchen, Essen oder Snacks mitbringen?</label>
+      <textarea id="r-bring" placeholder="Was möchtest du mitbringen? (optional)"></textarea>
+
+      <label class="checkbox-label" for="r-accommodation">
+        <input type="checkbox" id="r-accommodation">
+        Ich benötige eine Übernachtungsmöglichkeit.
+      </label>
 
       <label for="r-song">Songwunsch für die Playlist</label>
       <input type="text" id="r-song" placeholder="Titel &amp; Interpret (optional)">
@@ -373,7 +355,7 @@
       <label for="r-comment">Kommentar</label>
       <textarea id="r-comment" placeholder="Allergien, Ankunftszeit, sonstige Ausrufezeichen … (optional)"></textarea>
 
-      <div class="error-msg" id="rsvp-error">Bitte Namen eingeben und oben Grillen oder Pizza auswählen.</div>
+      <div class="error-msg" id="rsvp-error">Bitte Namen eingeben.</div>
       <button onclick="submitRsvp()">Anmeldung absenden</button>
       <div class="deadline">Rückmeldung bitte bis zum 31. Juli 2027.</div>
       <div class="confirm" id="rsvp-confirm"></div>
@@ -464,16 +446,6 @@
   // GoogleSheets Verknüpfung
   const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYlV2W5xVqiNFLoRx6uQQ89e0EcUYVeBnHoRCOmfqgcleDBj-bUpGWIEY7Rb6SFzWl/exec";
 
-  // Food voting
-  let selectedFood = null;
-
-  function selectFood(food, el){
-    selectedFood = food;
-    document.querySelectorAll('.food-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    document.getElementById('rsvp-error').classList.remove('show');
-  }
-
   // Gift tester
   const analyses = [
     (pct) => `Analyse läuft… 🔍<br>Kompatibilität mit Tabeas Interessen: ${pct}%<br>Transportaufwand: mittel<br><div class="bar"><span style="width:${pct}%"></span></div>Fazit: Solide Idee! Unsere Tests zeigen aber: Der ROI ist am höchsten, wenn du einfach kommst.`,
@@ -495,18 +467,20 @@
   // RSVP submit
   async function submitRsvp(){
     const name = document.getElementById('r-name').value.trim();
+    const bring = document.getElementById('r-bring').value.trim();
+    const needsAccommodation = document.getElementById('r-accommodation').checked;
     const song = document.getElementById('r-song').value.trim();
     const comment = document.getElementById('r-comment').value.trim();
     const errorEl = document.getElementById('rsvp-error');
     const confirmEl = document.getElementById('rsvp-confirm');
 
-    if(!name || !selectedFood){
+    if(!name){
       errorEl.classList.add('show');
       return;
     }
     errorEl.classList.remove('show');
 
-    const entry = { name, food: selectedFood, song, comment };
+    const entry = { name, bring, needsAccommodation, song, comment };
 
     try{
       await fetch(GOOGLE_APPS_SCRIPT_URL, {
@@ -515,7 +489,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(entry)
       });
-      confirmEl.textContent = `Danke, ${name}! Du hast für ${selectedFood} gevoted. Wir freuen uns auf dich am 28.08.! 🎉`;
+      confirmEl.textContent = `Danke, ${name}! Wir freuen uns auf dich am 28.08.! 🎉`;
       confirmEl.classList.add('show');
     }catch(e){
       confirmEl.textContent = 'Da ist etwas schiefgelaufen. Bitte nochmal versuchen.';
