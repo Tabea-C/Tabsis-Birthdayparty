@@ -268,6 +268,7 @@
 </head>
 <body>
 
+  /* ---------- Anfang der Website ---------- */
 <div class="hero">
   <div class="lights" id="lights"></div>
   <div class="eyebrow">🎉 Wir wollen feiern 🎉</div>
@@ -292,13 +293,13 @@
       <div class="facts">
         <div class="fact"><div class="lbl">Datum</div><div class="val">Sonntag, 28. August 2027</div></div>
         <div class="fact"><div class="lbl">Uhrzeit</div><div class="val">ab 20:00 Uhr (Kaffee & Kuchen ab 17:00 Uhr)</div></div>
-        <div class="fact"><div class="lbl">Ort</div><div class="val">Bei mir Zuhause in<br>Linden-Leihgestern</div></div>
+        <div class="fact"><div class="lbl">Ort</div><div class="val">In der Reinhardshainer Grillhütte</div></div>
         <div class="fact"><div class="lbl">Anmeldefrist</div><div class="val">bis 31. Juli 2027</div></div>
       </div>
       <div class="map-frame">
-        <iframe loading="lazy" src="https://www.google.com/maps?q=35440+Linden-Leihgestern&output=embed"></iframe>
+        <iframe loading="lazy" src="https://www.google.com/maps?q=35305+Grünberg-Reinhardshain+Grillhuette&output=embed"></iframe>
       </div>
-      <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=35440+Linden-Leihgestern" target="_blank" rel="noopener">→ In Google Maps öffnen</a>
+      <a class="maps-link" href="https://www.google.com/maps/search/?api=1&query=35305+Grünberg-Reinhardshain+Grillhuette" target="_blank" rel="noopener">→ In Google Maps öffnen</a>
     </div>
   </section>
 
@@ -318,7 +319,7 @@
         <span class="icon">⏳</span>
         <div>Lade Wetterdaten …</div>
       </div>
-      <p style="margin-top:14px;">Je nachdem, was der Himmel macht, feiern wir drinnen oder draußen – bei schönem Wetter im Garten, sonst gemütlich drinnen. Für beides ist gesorgt ☀️🏠</p>
+      <p style="margin-top:14px;">Je nachdem, was der Himmel macht, feiern wir drinnen oder draußen. Für beides ist gesorgt ☀️🏠</p>
       <p class="weather-note" id="weather-note">Hinweis: Das ist der langjährige Durchschnitt für diese Jahreszeit – eine echte Vorhersage gibt es erst ca. 10–15 Tage vorher. Diese Seite prüft das automatisch für dich.</p>
     </div>
   </section>
@@ -358,10 +359,10 @@
   <section id="anmeldung">
     <div class="kicker">Anmeldung</div>
     <h2>Bist du dabei?</h2>
-    <h3>Partner:innen können in einem 2. Formular angemeldet werden ❤️</h3>
+    <h3>Mehrere Personen können in separaten Formularen angemeldet werden ❤️</h3>
     <div class="card rsvp">
       <label for="r-name">Name</label>
-      <input type="text" id="r-name" placeholder="Dein Name">
+      <input type="text" id="r-name" placeholder="Vor- und Nachname">
 
       <label>Essenswahl</label>
       <p style="font-size:.85rem; color:var(--cream-dim); margin:4px 0 0;">Bitte oben unter „Grillen oder Pizza?" auswählen – wird automatisch übernommen.</p>
@@ -374,7 +375,7 @@
 
       <div class="error-msg" id="rsvp-error">Bitte Namen eingeben und oben Grillen oder Pizza auswählen.</div>
       <button onclick="submitRsvp()">Anmeldung absenden</button>
-      <div class="deadline">Rückmeldung bitte bis zum 24. August 2026.</div>
+      <div class="deadline">Rückmeldung bitte bis zum 31. Juli 2027.</div>
       <div class="confirm" id="rsvp-confirm"></div>
     </div>
   </section>
@@ -396,7 +397,7 @@
   }
 
   // Countdown
-  const target = new Date('2026-08-30T15:00:00+02:00').getTime();
+  const target = new Date('2027-08-28T16:00:00+02:00').getTime();
   function updateCountdown(){
     const now = Date.now();
     let diff = target - now;
@@ -414,7 +415,7 @@
   setInterval(updateCountdown, 1000);
 
   // Wetter: echte Vorhersage per Open-Meteo (kein API-Key nötig), sonst Klima-Durchschnitt als Fallback
-  const PARTY_DATE = '2026-08-30';
+  const PARTY_DATE = '2027-08-28';
   const LAT = 50.5254;
   const LON = 8.684;
   const weatherIcons = {
@@ -459,7 +460,8 @@
     }
   }
   loadWeather();
-
+  
+  // GoogleSheets Verknüpfung
   const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYlV2W5xVqiNFLoRx6uQQ89e0EcUYVeBnHoRCOmfqgcleDBj-bUpGWIEY7Rb6SFzWl/exec";
 
   // Food voting
@@ -513,7 +515,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(entry)
       });
-      confirmEl.textContent = `Danke, ${name}! Du hast für ${selectedFood} gevoted. Wir freuen uns auf dich am 30.08.! 🎉`;
+      confirmEl.textContent = `Danke, ${name}! Du hast für ${selectedFood} gevoted. Wir freuen uns auf dich am 28.08.! 🎉`;
       confirmEl.classList.add('show');
     }catch(e){
       confirmEl.textContent = 'Da ist etwas schiefgelaufen. Bitte nochmal versuchen.';
