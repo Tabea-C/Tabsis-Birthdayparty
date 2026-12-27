@@ -349,9 +349,6 @@
         Ich benötige eine Übernachtungsmöglichkeit.
       </label>
 
-      <label for="r-song">Songwunsch für die Playlist</label>
-      <input type="text" id="r-song" placeholder="Titel &amp; Interpret (optional)">
-
       <label for="r-comment">Kommentar</label>
       <textarea id="r-comment" placeholder="Allergien, Ankunftszeit, sonstige Ausrufezeichen … (optional)"></textarea>
 
@@ -469,7 +466,6 @@
     const name = document.getElementById('r-name').value.trim();
     const bring = document.getElementById('r-bring').value.trim();
     const needsAccommodation = document.getElementById('r-accommodation').checked;
-    const song = document.getElementById('r-song').value.trim();
     const comment = document.getElementById('r-comment').value.trim();
     const errorEl = document.getElementById('rsvp-error');
     const confirmEl = document.getElementById('rsvp-confirm');
