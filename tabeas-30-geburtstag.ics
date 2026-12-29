@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tabea-C//Tabsis Birthdayparty//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:tabsis-30-geburtstag-20270828@tabea-c.github.io
+DTSTAMP:20261229T143748Z
+DTSTART:20270828T150000Z
+DTEND:20270828T215900Z
+SUMMARY:Tabeas 30. Geburtstag
+DESCRIPTION:Kaffee und Kuchen ab 17:00 Uhr\, Party ab 20:00 Uhr.\nBitte bis zum 01. Juli 2027 anmelden.
+LOCATION:Reinhardshainer Grillhütte\, 35305 Grünberg-Reinhardshain
+END:VEVENT
+END:VCALENDAR
